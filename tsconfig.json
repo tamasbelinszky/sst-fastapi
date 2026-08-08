@@ -1,8 +1,15 @@
 {
-  "extends": "@tsconfig/node18/tsconfig.json",
-  "exclude": ["packages"],
   "compilerOptions": {
-    "module": "esnext",
-    "moduleResolution": "node"
-  }
+    "target": "esnext",
+    "lib": ["esnext"],
+    "module": "preserve",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    // SST's platform sources vendor `@types/bun` next to `@types/node`, and the
+    // two disagree on `fetch` and the stream globals. Pinning typeRoots to our
+    // own `@types` keeps `@types/bun` out of the program.
+    "typeRoots": ["./node_modules/@types"]
+  },
+  "include": ["sst.config.ts"]
 }

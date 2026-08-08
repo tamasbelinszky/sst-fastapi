@@ -1,19 +1,17 @@
-[tool.poetry]
+[project]
 name = "app"
 version = "0.0.1"
-description = ""
-authors = ["Your Name <you@example.com>"]
-readme = "README.md"
-
-[tool.poetry.dependencies]
-python = "^3.11"
-fastapi = "0.111.0"
-fastapi-cli = "^0.0.4"
-uvicorn = "^0.30.1"
-mangum = "^0.17.0"
-pydantic = "^2.8.2"
-
+description = "FastAPI handlers"
+# Match the `runtime` in sst.config.ts, otherwise uv may resolve wheels your
+# Lambda can't import.
+requires-python = "==3.13.*"
+dependencies = [
+    "fastapi>=0.141.1,<0.142.0",
+    "mangum>=0.21.0,<0.22.0",
+    "pydantic>=2.12.0,<3.0.0",
+    "email-validator>=2.3.0,<3.0.0",
+]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"

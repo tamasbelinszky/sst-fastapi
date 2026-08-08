@@ -3,22 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.20.0",
   "scripts": {
     "dev": "sst dev",
-    "build": "sst build",
-    "deploy": "sst deploy",
-    "remove": "sst remove",
-    "console": "sst console",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "sst": "^2.43.3",
-    "aws-cdk-lib": "2.142.1",
-    "constructs": "10.3.0",
-    "typescript": "^5.5.3",
-    "@tsconfig/node18": "^18.2.4"
-  },
-  "workspaces": [
-    "packages/*"
-  ]
+    "@types/node": "^24.13.3",
+    "sst": "^4.17.1",
+    "typescript": "^5.9.3"
+  }
 }

@@ -1,5 +1,6 @@
-from app.core.models import User
 from pydantic import BaseModel
+
+from app.core.user.models import User
 
 
 class ResponseJsonModel(BaseModel):

@@ -4,46 +4,60 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+
+# Only one run at a time may touch the production state.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  id-token: write # required for the OIDC role assumption below
+  contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
-      - name: Install Node.js
-        uses: actions/setup-node@v3
+      # No `version:` — the action reads `packageManager` from package.json. It
+      # must run before setup-node, which shells out to pnpm for its cache dir.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20.11.1
+          node-version: 24
+          cache: pnpm
 
-      - uses: pnpm/action-setup@v4
+      - uses: astral-sh/setup-uv@v9
         with:
-          version: 8
+          enable-cache: true
 
-      - name: Install dependencies
-        run: pnpm install
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --all-packages --frozen
 
-      - name: "Create env file"
-        run: |
-          echo "${{ secrets.ENV_FILE }}" > .env
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v1
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: eu-central-1
 
-      - name: Set secrets
+      # Downloads the providers and generates `.sst/platform/config.d.ts`,
+      # which `tsc` needs to check sst.config.ts.
+      - name: Typecheck
         run: |
-          pnpm sst secrets load .env --stage production
-
-      - name: TypeCheck - Validate Config
-        run: |
-          pnpm sst types --stage production
+          pnpm sst install
           pnpm run typecheck
 
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Preview changes
+        if: github.event_name == 'pull_request'
+        run: pnpm sst diff --stage production
+
       - name: Deploy stack
+        if: github.event_name == 'push'
         run: pnpm sst deploy --stage production
-        env:
-          CI: true
