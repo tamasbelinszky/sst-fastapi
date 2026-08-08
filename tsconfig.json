@@ -6,9 +6,8 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
-    // SST's platform sources vendor `@types/bun` next to `@types/node`, and the
-    // two disagree on `fetch` and the stream globals. Pinning typeRoots to our
-    // own `@types` keeps `@types/bun` out of the program.
+    // Keeps the `@types/bun` vendored by SST's platform out of the program;
+    // it collides with `@types/node` and typecheck fails without this.
     "typeRoots": ["./node_modules/@types"]
   },
   "include": ["sst.config.ts"]

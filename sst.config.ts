@@ -22,8 +22,6 @@ export default $config({
       },
     });
 
-    // `$default` catches every method and path, including `/`, and hands the
-    // request to Mangum, which adapts it to FastAPI's ASGI interface.
     api.route("$default", {
       handler: "app/src/app/main.handler",
       runtime: "python3.13",

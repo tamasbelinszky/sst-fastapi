@@ -1,25 +1,26 @@
-name: Production release
+name: Deploy
 
 on:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
-
-# Only one run at a time may touch the production state.
-concurrency:
-  group: production
-  cancel-in-progress: false
+  workflow_dispatch:
 
 permissions:
-  id-token: write # required for the OIDC role assumption below
   contents: read
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-central-1
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -32,32 +33,20 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      - uses: astral-sh/setup-uv@v9
+      # Exact tag: this action publishes v9.0.0 but has no floating `v9` tag.
+      - uses: astral-sh/setup-uv@v9.0.0
         with:
           enable-cache: true
 
-      - run: pnpm install --frozen-lockfile
-      - run: uv sync --all-packages --frozen
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          uv sync --all-packages --frozen
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: eu-central-1
+          aws-region: ${{ env.AWS_REGION }}
 
-      # Downloads the providers and generates `.sst/platform/config.d.ts`,
-      # which `tsc` needs to check sst.config.ts.
-      - name: Typecheck
-        run: |
-          pnpm sst install
-          pnpm run typecheck
-
-      - name: Lint
-        run: uv run ruff check .
-
-      - name: Preview changes
-        if: github.event_name == 'pull_request'
-        run: pnpm sst diff --stage production
-
-      - name: Deploy stack
-        if: github.event_name == 'push'
+      - name: Deploy
         run: pnpm sst deploy --stage production

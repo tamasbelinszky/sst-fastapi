@@ -2,8 +2,7 @@
 name = "app"
 version = "0.0.1"
 description = "FastAPI handlers"
-# Match the `runtime` in sst.config.ts, otherwise uv may resolve wheels your
-# Lambda can't import.
+# Must match `runtime` in sst.config.ts.
 requires-python = "==3.13.*"
 dependencies = [
     "fastapi>=0.141.1,<0.142.0",

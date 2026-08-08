@@ -1,10 +1,4 @@
 class DomainError(Exception):
-    """Base for errors the domain raises and the API maps onto a response.
-
-    Keeping the status code here means routes don't have to translate domain
-    failures into HTTP by hand — see the handler in `app.main`.
-    """
-
     status_code = 400
 
 

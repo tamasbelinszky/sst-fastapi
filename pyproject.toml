@@ -5,9 +5,8 @@ members = ["app"]
 dev = ["ruff>=0.16.2"]
 
 [tool.ruff]
-# There is no `[project]` here for ruff to infer from, so state it.
 target-version = "py313"
-# Tells the isort rules that `app` is first-party, not a third-party package.
+# Marks `app` as first-party for isort; without it `app` sorts as third-party.
 src = ["app/src"]
 
 [tool.ruff.lint]
