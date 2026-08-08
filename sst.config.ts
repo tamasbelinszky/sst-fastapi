@@ -1,14 +1,32 @@
-import { SSTConfig } from "sst";
-import { API } from "./stacks/FastApiStack";
+/// <reference path="./.sst/platform/config.d.ts" />
 
-export default {
-  config(_input) {
+export default $config({
+  app(input) {
     return {
       name: "sst-fastapi",
-      region: "eu-central-1",
+      home: "aws",
+      providers: { aws: { region: "eu-central-1" } },
+      removal: input?.stage === "production" ? "retain" : "remove",
+      protect: input?.stage === "production",
     };
   },
-  stacks(app) {
-    app.stack(API);
+  async run() {
+    const api = new sst.aws.ApiGatewayV2("Api", {
+      transform: {
+        stage: {
+          defaultRouteSettings: {
+            throttlingRateLimit: 10,
+            throttlingBurstLimit: 10,
+          },
+        },
+      },
+    });
+
+    api.route("$default", {
+      handler: "app/src/app/main.handler",
+      runtime: "python3.13",
+    });
+
+    return { api: api.url };
   },
-} satisfies SSTConfig;
+});

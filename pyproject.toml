@@ -1,0 +1,13 @@
+[tool.uv.workspace]
+members = ["app"]
+
+[dependency-groups]
+dev = ["ruff>=0.16.2"]
+
+[tool.ruff]
+target-version = "py313"
+# Marks `app` as first-party for isort; without it `app` sorts as third-party.
+src = ["app/src"]
+
+[tool.ruff.lint]
+extend-select = ["I"]

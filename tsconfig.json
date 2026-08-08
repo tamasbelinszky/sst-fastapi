@@ -1,8 +1,14 @@
 {
-  "extends": "@tsconfig/node18/tsconfig.json",
-  "exclude": ["packages"],
   "compilerOptions": {
-    "module": "esnext",
-    "moduleResolution": "node"
-  }
+    "target": "esnext",
+    "lib": ["esnext"],
+    "module": "preserve",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    // Keeps the `@types/bun` vendored by SST's platform out of the program;
+    // it collides with `@types/node` and typecheck fails without this.
+    "typeRoots": ["./node_modules/@types"]
+  },
+  "include": ["sst.config.ts"]
 }
